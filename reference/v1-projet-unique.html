@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grand Livre — Planificateur d'épargne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #12212E;
+    --ink-2: #1B2E3D;
+    --paper: #FBF7EF;
+    --paper-dim: #EFE8D8;
+    --gold: #B98B3E;
+    --gold-light: #D8B472;
+    --green: #3F6B4F;
+    --coral: #C1533A;
+    --line: rgba(18,33,46,0.12);
+    --line-dark: rgba(251,247,239,0.14);
+    --shadow: 0 20px 50px -20px rgba(18,33,46,0.35);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background: var(--ink);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(185,139,62,0.10), transparent 45%),
+      radial-gradient(circle at 100% 100%, rgba(185,139,62,0.06), transparent 40%);
+    color: var(--paper);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 48px 20px 80px;
+  }
+  .wrap{ max-width: 980px; margin: 0 auto; }
+  header{ margin-bottom: 40px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:''; width:22px; height:1px; background: var(--gold-light); display:inline-block; }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(28px, 4vw, 42px);
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+  header p{
+    color: rgba(251,247,239,0.65);
+    max-width: 560px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 860px){ .grid{ grid-template-columns: 1fr; } }
+
+  .card{
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 28px 30px;
+    box-shadow: var(--shadow);
+  }
+  .card h2{
+    font-family:'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 4px;
+  }
+  .card .sub{
+    font-size: 13px;
+    color: rgba(18,33,46,0.55);
+    margin: 0 0 20px;
+  }
+
+  .field{ margin-bottom: 16px; }
+  .field label{
+    display:block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: rgba(18,33,46,0.75);
+  }
+  .field .hint{
+    font-size: 11.5px;
+    color: rgba(18,33,46,0.45);
+    margin-top: 4px;
+  }
+  .input-money{ position:relative; }
+  .input-money input, .field input[type=date], .field input[type=text]{
+    width:100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 14.5px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input[type=text]{ font-family:'Inter',sans-serif; }
+  .input-money input{ padding-right: 34px; }
+  .input-money::after{
+    content:'€';
+    position:absolute; right:14px; top:50%; transform:translateY(-50%);
+    font-family:'IBM Plex Mono', monospace; color: rgba(18,33,46,0.4); font-size: 13px;
+    pointer-events:none;
+  }
+  .field input:focus{ border-color: var(--gold); box-shadow: 0 0 0 3px rgba(185,139,62,0.18); }
+
+  .envelopes{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .env-item label{ font-size:12px; }
+
+  .divider{ height:1px; background: var(--line); margin: 22px 0; }
+
+  .result-card{
+    grid-column: 1 / -1;
+    background: var(--ink-2);
+    border: 1px solid var(--line-dark);
+    border-radius: 20px;
+    padding: 32px 36px;
+    margin-top: 8px;
+  }
+  .result-card h2{
+    font-family:'Fraunces', serif;
+    font-weight: 500;
+    font-size: 22px;
+    margin: 0 0 24px;
+    color: var(--paper);
+  }
+  .headline-stat{
+    display:flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .headline-stat .num{
+    font-family:'Fraunces', serif;
+    font-size: 52px;
+    font-weight: 500;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .headline-stat .num small{ font-size: 22px; font-weight: 400; }
+  .headline-stat .desc{ color: rgba(251,247,239,0.65); font-size: 14px; max-width: 340px; }
+
+  .status-pill{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px; letter-spacing:0.04em;
+    padding: 7px 14px; border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .status-pill.ok{ background: rgba(63,107,79,0.25); color: #9FCBAB; border:1px solid rgba(63,107,79,0.5); }
+  .status-pill.warn{ background: rgba(193,83,58,0.2); color: #E7A08F; border:1px solid rgba(193,83,58,0.45); }
+  .status-pill .dot{ width:7px; height:7px; border-radius:50%; background: currentColor; }
+
+  .allocation{ margin-top: 10px; }
+  .allocation-bar{
+    display:flex; height: 14px; border-radius: 8px; overflow:hidden;
+    background: rgba(251,247,239,0.08);
+    margin-bottom: 18px;
+  }
+  .allocation-bar div{ height:100%; }
+  .allocation-list{ display:grid; gap: 10px; }
+  .allocation-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 12px 16px;
+    background: rgba(251,247,239,0.05);
+    border: 1px solid var(--line-dark);
+    border-radius: 12px;
+  }
+  .allocation-row .left{ display:flex; align-items:center; gap: 12px; }
+  .swatch{ width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+  .allocation-row .name{ font-weight:600; font-size: 14px; }
+  .allocation-row .why{ font-size: 12px; color: rgba(251,247,239,0.5); margin-top:2px; }
+  .allocation-row .amount{
+    font-family:'IBM Plex Mono', monospace; font-size: 15px; color: var(--gold-light);
+    white-space:nowrap; padding-left: 16px;
+  }
+
+  .note-box{
+    margin-top: 22px;
+    padding: 16px 18px;
+    border-left: 3px solid var(--gold);
+    background: rgba(185,139,62,0.08);
+    border-radius: 0 10px 10px 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: rgba(251,247,239,0.8);
+  }
+  .note-box.alert{ border-left-color: var(--coral); background: rgba(193,83,58,0.08); }
+
+  footer{
+    text-align:center;
+    margin-top: 40px;
+    font-size: 12px;
+    color: rgba(251,247,239,0.35);
+  }
+
+  ::selection{ background: var(--gold-light); color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Grand Livre</div>
+    <h1>Où placer votre épargne pour ce projet ?</h1>
+    <p>Indiquez votre situation et votre objectif. L'app calcule combien épargner chaque mois et sur quels supports, selon l'horizon de votre projet.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Votre situation</h2>
+      <p class="sub">Ce qui entre, ce qui sort, ce que vous avez déjà de côté</p>
+
+      <div class="field">
+        <label for="salaire">Salaire net mensuel</label>
+        <div class="input-money"><input type="number" id="salaire" placeholder="2400" min="0"></div>
+      </div>
+      <div class="field">
+        <label for="charges">Charges fixes mensuelles</label>
+        <div class="input-money"><input type="number" id="charges" placeholder="1200" min="0"></div>
+        <div class="hint">Loyer, factures, abonnements, alimentation moyenne...</div>
+      </div>
+      <div class="field">
+        <label for="dettes">Mensualités de dettes en cours</label>
+        <div class="input-money"><input type="number" id="dettes" placeholder="0" min="0"></div>
+        <div class="hint">Crédit conso, crédit immo, etc.</div>
+      </div>
+
+      <div class="divider"></div>
+      <p class="sub" style="margin-bottom:14px;">Épargne déjà placée, par enveloppe</p>
+      <div class="envelopes">
+        <div class="field env-item">
+          <label>Livret A</label>
+          <div class="input-money"><input type="number" id="env-livretA" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>LDDS</label>
+          <div class="input-money"><input type="number" id="env-ldds" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>Assurance-vie</label>
+          <div class="input-money"><input type="number" id="env-av" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>PEA</label>
+          <div class="input-money"><input type="number" id="env-pea" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>PEL</label>
+          <div class="input-money"><input type="number" id="env-pel" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>PER</label>
+          <div class="input-money"><input type="number" id="env-per" placeholder="0" min="0"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Votre projet</h2>
+      <p class="sub">Ce que vous visez, et pour quand</p>
+
+      <div class="field">
+        <label for="nom-projet">Nom du projet</label>
+        <input type="text" id="nom-projet" placeholder="Ex : Voiture">
+      </div>
+      <div class="field">
+        <label for="montant-cible">Montant cible</label>
+        <div class="input-money"><input type="number" id="montant-cible" placeholder="30000" min="0"></div>
+      </div>
+      <div class="field">
+        <label for="date-cible">Date souhaitée</label>
+        <input type="date" id="date-cible">
+      </div>
+      <div class="field">
+        <label for="epargne-allouee">Épargne déjà réservée pour ce projet</label>
+        <div class="input-money"><input type="number" id="epargne-allouee" placeholder="0" min="0"></div>
+        <div class="hint">Si une partie de votre épargne existante est déjà destinée à ce projet, indiquez-la ici.</div>
+      </div>
+
+      <div class="divider"></div>
+      <button id="calculer" style="
+        width:100%; padding: 14px; border:none; border-radius: 12px;
+        background: var(--ink); color: var(--gold-light);
+        font-family:'IBM Plex Mono', monospace; font-size: 13px; letter-spacing: 0.06em;
+        text-transform: uppercase; cursor:pointer;">
+        Calculer ma trajectoire →
+      </button>
+    </div>
+
+    <div class="card result-card" id="result" style="display:none;"></div>
+  </div>
+
+  <footer>Estimation indicative à titre personnel — ne constitue pas un conseil en investissement.</footer>
+</div>
+
+<script>
+const PLAFONDS = { livretA: 22950, ldds: 12000 };
+const TAUX_ANNUEL = { livretA: 0.03, ldds: 0.03, av: 0.025, pea: 0, pel: 0.02, per: 0, cash: 0 };
+
+function euros(n){
+  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(Math.round(n));
+}
+
+function moisRestants(dateCibleStr){
+  const now = new Date();
+  const cible = new Date(dateCibleStr);
+  let mois = (cible.getFullYear() - now.getFullYear()) * 12 + (cible.getMonth() - now.getMonth());
+  if (cible.getDate() < now.getDate()) mois -= 1;
+  return Math.max(mois, 1);
+}
+
+// Montant mensuel nécessaire pour atteindre 'cible' en 'n' mois avec taux annuel 'tauxAnnuel',
+// en partant d'un capital déjà réservé 'existant'.
+function mensualiteNecessaire(cible, existant, n, tauxAnnuel){
+  const r = tauxAnnuel / 12;
+  const capitalFinExistant = existant * Math.pow(1 + r, n);
+  const reste = cible - capitalFinExistant;
+  if (reste <= 0) return 0;
+  if (r === 0) return reste / n;
+  const facteur = (Math.pow(1 + r, n) - 1) / r;
+  return reste / facteur;
+}
+
+function construireAllocation(mensualite, enveloppes, moisRestant){
+  // Cascade : Livret A -> LDDS -> Assurance-vie (fonds euros)
+  // au-delà de 8 ans d'horizon on ouvrirait la porte à du PEA, mais on reste prudent ici.
+  const dispoLivretA = Math.max(PLAFONDS.livretA - enveloppes.livretA, 0);
+  const dispoLdds = Math.max(PLAFONDS.ldds - enveloppes.ldds, 0);
+
+  // Estimation du capital total qui sera versé sur la durée (simple, sans intérêts composés
+  // enveloppe par enveloppe — assez précis pour une répartition indicative)
+  const capitalTotalAVerser = mensualite * moisRestant;
+
+  let restant = capitalTotalAVerser;
+  const allocation = [];
+
+  const partLivretA = Math.min(restant, dispoLivretA);
+  if (partLivretA > 0){
+    allocation.push({
+      nom: 'Livret A',
+      montant: partLivretA,
+      pourquoi: 'Disponible immédiatement, capital garanti, aucun risque.'
+    });
+    restant -= partLivretA;
+  }
+
+  if (restant > 0){
+    const partLdds = Math.min(restant, dispoLdds);
+    if (partLdds > 0){
+      allocation.push({
+        nom: 'LDDS',
+        montant: partLdds,
+        pourquoi: 'Même logique que le Livret A, plafond complémentaire.'
+      });
+      restant -= partLdds;
+    }
+  }
+
+  if (restant > 0){
+    allocation.push({
+      nom: 'Assurance-vie (fonds euros)',
+      montant: restant,
+      pourquoi: moisRestant <= 60
+        ? "Capital garanti, un peu plus de rendement que les livrets, sans plafond."
+        : "Horizon assez long : une petite poche diversifiée pourrait aussi être envisagée, mais le socle reste en fonds euros."
+    });
+  }
+
+  return allocation;
+}
+
+document.getElementById('calculer').addEventListener('click', () => {
+  const salaire = parseFloat(document.getElementById('salaire').value) || 0;
+  const charges = parseFloat(document.getElementById('charges').value) || 0;
+  const dettes = parseFloat(document.getElementById('dettes').value) || 0;
+
+  const enveloppes = {
+    livretA: parseFloat(document.getElementById('env-livretA').value) || 0,
+    ldds: parseFloat(document.getElementById('env-ldds').value) || 0,
+    av: parseFloat(document.getElementById('env-av').value) || 0,
+    pea: parseFloat(document.getElementById('env-pea').value) || 0,
+    pel: parseFloat(document.getElementById('env-pel').value) || 0,
+    per: parseFloat(document.getElementById('env-per').value) || 0,
+  };
+
+  const nomProjet = document.getElementById('nom-projet').value || 'Votre projet';
+  const montantCible = parseFloat(document.getElementById('montant-cible').value) || 0;
+  const dateCible = document.getElementById('date-cible').value;
+  const epargneAllouee = parseFloat(document.getElementById('epargne-allouee').value) || 0;
+
+  const resultBox = document.getElementById('result');
+
+  if (!montantCible || !dateCible){
+    resultBox.style.display = 'block';
+    resultBox.innerHTML = `<div class="note-box alert">Merci d'indiquer un montant cible et une date pour votre projet.</div>`;
+    return;
+  }
+
+  const n = moisRestants(dateCible);
+  const capaciteEpargne = salaire - charges - dettes;
+
+  // Taux prudent moyen selon l'horizon (on reste sur du capital garanti pour un MVP)
+  const tauxAnnuel = n <= 24 ? 0.03 : (n <= 60 ? 0.028 : 0.025);
+
+  const mensualite = mensualiteNecessaire(montantCible, epargneAllouee, n, tauxAnnuel);
+  const suffisant = capaciteEpargne >= mensualite;
+  const allocation = construireAllocation(mensualite, enveloppes, n);
+
+  const couleurs = ['var(--gold)', 'var(--gold-light)', '#8FA98E'];
+  const total = allocation.reduce((s,a) => s + a.montant, 0) || 1;
+
+  let barHTML = allocation.map((a,i) =>
+    `<div style="width:${(a.montant/total*100).toFixed(1)}%; background:${couleurs[i % couleurs.length]};"></div>`
+  ).join('');
+
+  let rowsHTML = allocation.map((a,i) => `
+    <div class="allocation-row">
+      <div class="left">
+        <span class="swatch" style="background:${couleurs[i % couleurs.length]};"></span>
+        <div>
+          <div class="name">${a.nom}</div>
+          <div class="why">${a.pourquoi}</div>
+        </div>
+      </div>
+      <div class="amount">${euros(a.montant)} €</div>
+    </div>
+  `).join('');
+
+  const anneesRestantes = (n/12).toFixed(1);
+
+  resultBox.innerHTML = `
+    <h2>${nomProjet} — trajectoire sur ${n} mois (~${anneesRestantes} ans)</h2>
+
+    <span class="status-pill ${suffisant ? 'ok' : 'warn'}">
+      <span class="dot"></span>
+      ${suffisant ? 'Objectif atteignable avec votre capacité actuelle' : "Votre capacité d'épargne actuelle ne suffit pas"}
+    </span>
+
+    <div class="headline-stat">
+      <div class="num">${euros(mensualite)}<small> €/mois</small></div>
+      <div class="desc">à épargner chaque mois pour atteindre ${euros(montantCible)} € d'ici le ${new Date(dateCible).toLocaleDateString('fr-FR')}, en tenant compte d'un rendement prudent d'environ ${(tauxAnnuel*100).toFixed(1)} %/an.</div>
+    </div>
+
+    <div class="allocation">
+      <div class="allocation-bar">${barHTML}</div>
+      <div class="allocation-list">${rowsHTML}</div>
+    </div>
+
+    ${suffisant ? `
+      <div class="note-box">
+        Votre capacité d'épargne mensuelle est de <strong>${euros(capaciteEpargne)} €</strong>, soit
+        <strong>${euros(capaciteEpargne - mensualite)} €</strong> de marge une fois ce projet financé.
+      </div>
+    ` : `
+      <div class="note-box alert">
+        Votre capacité d'épargne mensuelle actuelle est de <strong>${euros(capaciteEpargne)} €</strong>,
+        soit un manque de <strong>${euros(mensualite - capaciteEpargne)} €/mois</strong> par rapport au besoin.
+        Trois leviers possibles : repousser la date cible, réduire le montant visé, ou revoir vos charges fixes.
+      </div>
+    `}
+  `;
+  resultBox.style.display = 'block';
+  resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+</script>
+</body>
+</html>

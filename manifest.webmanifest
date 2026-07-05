@@ -1,0 +1,17 @@
+{
+  "name": "Grand Livre — Répartition d'épargne",
+  "short_name": "Grand Livre",
+  "description": "Répartissez votre épargne entre plusieurs projets selon leur priorité et votre salaire net mensuel.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12212E",
+  "theme_color": "#12212E",
+  "lang": "fr",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

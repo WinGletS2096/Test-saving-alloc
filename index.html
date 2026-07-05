@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<title>Grand Livre — Répartition d'épargne</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12212E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grand Livre">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/favicon-32.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="bg-decor"><span></span><span></span><span></span></div>
+<div id="app">
+
+  <div class="app-header">
+    <div class="eyebrow">Grand Livre</div>
+    <h1 id="header-title">Vos projets d'épargne</h1>
+    <p id="header-sub">Suivez plusieurs projets en parallèle, classés par priorité.</p>
+  </div>
+
+  <!-- ============ VUE PROFIL ============ -->
+  <section class="view" id="view-profil">
+    <div class="card">
+      <h2>Votre situation</h2>
+      <p class="sub">Ce qui entre, ce qui sort chaque mois</p>
+
+      <div class="field">
+        <label for="salaire">Salaire net mensuel (après impôt)</label>
+        <div class="input-money"><input type="number" inputmode="decimal" id="salaire" placeholder="2400" min="0"></div>
+      </div>
+      <div class="field">
+        <label for="charges">Charges fixes mensuelles</label>
+        <div class="input-money"><input type="number" inputmode="decimal" id="charges" placeholder="1200" min="0"></div>
+        <div class="hint">Loyer, factures, abonnements, alimentation moyenne...</div>
+      </div>
+      <div class="field">
+        <label for="dettes">Mensualités de dettes en cours</label>
+        <div class="input-money"><input type="number" inputmode="decimal" id="dettes" placeholder="0" min="0"></div>
+        <div class="hint">Crédit conso, crédit immo, etc.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Épargne déjà placée</h2>
+      <p class="sub">Par enveloppe, tous projets confondus</p>
+      <div class="envelopes">
+        <div class="field env-item">
+          <label>Livret A</label>
+          <div class="input-money"><input type="number" inputmode="decimal" id="env-livretA" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>LDDS</label>
+          <div class="input-money"><input type="number" inputmode="decimal" id="env-ldds" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>Assurance-vie</label>
+          <div class="input-money"><input type="number" inputmode="decimal" id="env-av" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>PEA</label>
+          <div class="input-money"><input type="number" inputmode="decimal" id="env-pea" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>PEL</label>
+          <div class="input-money"><input type="number" inputmode="decimal" id="env-pel" placeholder="0" min="0"></div>
+        </div>
+        <div class="field env-item">
+          <label>PER</label>
+          <div class="input-money"><input type="number" inputmode="decimal" id="env-per" placeholder="0" min="0"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Sauvegarde</h2>
+      <p class="sub">Vos données restent sur cet appareil</p>
+      <div class="settings-row">
+        <button class="btn secondary" id="btn-export">Exporter</button>
+        <button class="btn secondary" id="btn-import">Importer</button>
+      </div>
+      <input type="file" id="input-import-file" accept="application/json" style="display:none;">
+    </div>
+  </section>
+
+  <!-- ============ VUE BUDGET ============ -->
+  <section class="view" id="view-budget">
+    <div class="card">
+      <h2>Comment répartir votre salaire</h2>
+      <p class="sub">Répondez à ces quelques questions : au-delà de vos frais fixes, on ne met pas tout en épargne, on garde aussi de la place pour vos loisirs.</p>
+      <div id="budget-questions"></div>
+    </div>
+    <div class="card" id="budget-result-card"></div>
+    <div class="card toggle-row" id="budget-toggle-card">
+      <div class="txt">
+        <strong>Limiter mes projets au budget épargne recommandé</strong><br>
+        Si activé, l'onglet Répartition ne financera vos projets qu'à hauteur du budget épargne conseillé ci-dessus, pour garder votre budget loisirs intact.
+      </div>
+      <div class="switch" id="budget-toggle"></div>
+    </div>
+  </section>
+
+  <!-- ============ VUE PROJETS ============ -->
+  <section class="view" id="view-projets">
+    <div id="projets-list" class="projets-list"></div>
+    <div id="projets-empty" class="empty-state" style="display:none;">
+      Aucun projet pour l'instant.<br>Touchez le bouton + pour créer votre premier projet.
+    </div>
+  </section>
+
+  <!-- ============ VUE REPARTITION ============ -->
+  <section class="view" id="view-repartition">
+    <div id="repartition-content"></div>
+  </section>
+
+  <button class="fab" id="fab-add" style="display:none;">+</button>
+
+  <!-- ============ TAB BAR ============ -->
+  <nav class="tabbar">
+    <button class="tab active" data-view="profil">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20c1.5-4 4.2-6 7.5-6s6 2 7.5 6"/></svg>
+      Profil
+    </button>
+    <button class="tab" data-view="budget">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5l6 3.2"/></svg>
+      Budget
+    </button>
+    <button class="tab" data-view="projets">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 6h14M5 12h14M5 18h9"/></svg>
+      Projets
+    </button>
+    <button class="tab" data-view="repartition">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V10M11 19V4M18 19v-6"/></svg>
+      Répartition
+    </button>
+  </nav>
+
+  <!-- ============ MODALE PROJET ============ -->
+  <div class="modal-overlay" id="modal-projet">
+    <div class="modal-sheet">
+      <h2 id="modal-title">Nouveau projet</h2>
+      <div class="field">
+        <label for="m-nom">Nom du projet</label>
+        <input type="text" id="m-nom" placeholder="Ex : Voiture">
+      </div>
+      <div class="field">
+        <label for="m-montant">Montant cible</label>
+        <div class="input-money"><input type="number" inputmode="decimal" id="m-montant" placeholder="30000" min="0"></div>
+      </div>
+      <div class="field">
+        <label for="m-date">Date souhaitée</label>
+        <input type="date" id="m-date">
+      </div>
+      <div class="field">
+        <label for="m-alloue">Épargne déjà réservée pour ce projet</label>
+        <div class="input-money"><input type="number" inputmode="decimal" id="m-alloue" placeholder="0" min="0"></div>
+        <div class="hint">Si une partie de votre épargne existante lui est déjà destinée.</div>
+      </div>
+      <div class="divider"></div>
+      <div class="btn-row">
+        <button class="btn secondary" id="modal-cancel">Annuler</button>
+        <button class="btn" id="modal-save">Enregistrer</button>
+      </div>
+      <div class="btn-row" id="modal-delete-row" style="margin-top:10px; display:none;">
+        <button class="btn danger" id="modal-delete">Supprimer ce projet</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/calc.js"></script>
+<script src="js/budget.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
